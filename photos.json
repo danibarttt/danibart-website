@@ -252,13 +252,6 @@
     "position": "Lombardia"
   },
   {
-    "filename": "IMG_4401",
-    "title": "Airone Bianco Maggiore",
-    "titleEn": "Great Egret",
-    "species": "Ardea alba",
-    "position": "Lombardia"
-  },
-  {
     "filename": "IMG_4983",
     "title": "Storni",
     "titleEn": "Common Starlings",
@@ -284,13 +277,6 @@
     "title": "Aironi Bianchi Maggiori",
     "titleEn": "Great Egrets",
     "species": "Ardea alba",
-    "position": "Lombardia"
-  },
-  {
-    "filename": "IMG_5810",
-    "title": "Airone Cenerino",
-    "titleEn": "Grey Heron",
-    "species": "Ardea cinerea",
     "position": "Lombardia"
   }
 ]
