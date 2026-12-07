@@ -119,15 +119,6 @@
     "position": "Lombardia"
   },
   {
-    "filename": "IMG_5776",
-    "title": "Airone Bianco Maggiore",
-    "titleEn": "Great Egret",
-    "species": "Ardea alba",
-    "description": "Airone bianco maggiore in volo tra i rami spogli, becco spalancato: sembra stia urlando alla giornata di svegliarsi.",
-    "descriptionEn": "A great egret flying through the bare branches, bill wide open: it looks like it is yelling at the day to wake up.",
-    "position": "Lombardia"
-  },
-  {
     "filename": "IMG_5754",
     "title": "Airone Bianco Maggiore",
     "titleEn": "Great Egret",
@@ -200,15 +191,6 @@
     "position": "Lombardia"
   },
   {
-    "filename": "IMG_4188",
-    "title": "Airone Cenerino",
-    "titleEn": "Grey Heron",
-    "species": "Ardea cinerea",
-    "description": "Airone cenerino diritto come un fuso su un ammasso di rami, sguardo fisso e posa da guardiano del canale.",
-    "descriptionEn": "A grey heron standing bolt upright on a tangle of branches, staring ahead in the pose of a canal watchman.",
-    "position": "Lombardia"
-  },
-  {
     "filename": "IMG_4100",
     "title": "Giovane Airone Rosso",
     "titleEn": "Young Purple Heron",
@@ -263,26 +245,10 @@
     "position": "Lombardia"
   },
   {
-    "filename": "IMG_2990",
-    "title": "Aironi Cenerini",
-    "titleEn": "Grey Herons",
-    "species": "Ardea cinerea",
-    "description": "Due aironi cenerini si contendono lo stesso angolo di stagno verde, ali spalancate come in una discussione condominiale mai troppo seria.",
-    "descriptionEn": "Two grey herons squabbling over the same corner of a green pond, wings flung wide like neighbours in a never-too-serious argument.",
-    "position": "Lombardia"
-  },
-  {
     "filename": "IMG_4734",
     "title": "Merlo",
     "titleEn": "Common blackbird",
     "species": "Turdus merula",
-    "position": "Lombardia"
-  },
-  {
-    "filename": "IMG_4497",
-    "title": "Aironi Cenerini",
-    "titleEn": "Grey Herons",
-    "species": "Ardea cinerea",
     "position": "Lombardia"
   },
   {
@@ -311,6 +277,20 @@
     "title": "Cinciallegra",
     "titleEn": "Great Tit",
     "species": "Parus major",
+    "position": "Lombardia"
+  },
+  {
+    "filename": "IMG_5324",
+    "title": "Aironi Bianchi Maggiori",
+    "titleEn": "Great Egrets",
+    "species": "Ardea alba",
+    "position": "Lombardia"
+  },
+  {
+    "filename": "IMG_5810",
+    "title": "Airone Cenerino",
+    "titleEn": "Grey Heron",
+    "species": "Ardea cinerea",
     "position": "Lombardia"
   }
 ]
