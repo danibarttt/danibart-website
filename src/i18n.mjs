@@ -191,11 +191,6 @@ const IT = {
   lightboxDetails: "Dettagli",
   lightboxDetailsTitle: "Apri la scheda della foto",
   lightboxDetailsAria: "Apri la scheda della foto, in alta definizione",
-  lightboxHqTitle: "Mostra tutte le foto in qualità originale",
-  lightboxHqAria: "Mostra tutte le foto della galleria in qualità originale",
-  lightboxHqActiveTitle: "Torna alla qualità ottimizzata",
-  lightboxHqActiveAria:
-    "Qualità originale attiva per tutte le foto: torna alla versione ottimizzata",
   lightboxShare: "Condividi",
   lightboxShareAria: "Condividi la foto",
   lightboxLinkCopied: "Link copiato negli appunti",
@@ -398,11 +393,6 @@ const EN = {
   lightboxDetails: "Details",
   lightboxDetailsTitle: "Open the photo's own page",
   lightboxDetailsAria: "Open the photo's own page, in high resolution",
-  lightboxHqTitle: "Show every photo in original quality",
-  lightboxHqAria: "Show every photo in the lightbox in its original quality",
-  lightboxHqActiveTitle: "Back to optimized quality",
-  lightboxHqActiveAria:
-    "Original quality on for every photo: back to the optimized version",
   lightboxShare: "Share",
   lightboxShareAria: "Share the photo",
   lightboxLinkCopied: "Link copied to clipboard",

@@ -83,9 +83,6 @@ function useHeroPhoto() {
 // the first column instead of spread across the top row.
 // The breakpoint must match the .gallery-column width rule in index.css.
 const GALLERY_TWO_COL_QUERY = "(max-width: 1000px)";
-// How long a photo has to stay current before HQ starts fetching its
-// original — long enough that a swipe-through never triggers one
-const HQ_SETTLE_DELAY = 400;
 
 function useGalleryColumnCount() {
   const [count, setCount] = useState(
@@ -473,8 +470,8 @@ function Featured({onOpen}) {
   const photo = useMemo(getFeaturedPhoto, []);
   const [ref, shown] = useReveal();
   const [loaded, setLoaded] = useState(false);
-  // The 1280px lightbox rendition is plenty for a banner this size, and
-  // already generated — no need for the multi-MB fullsize photo
+  // The 1280px slide rendition is plenty for a banner this size, and already
+  // generated — no need for the multi-MB original the lightbox opens
   const bannerSrc = photo.srcSet[0]?.src ?? photo.src;
   const title = photoTitle(photo, lang);
   const description = photoDescription(photo, lang);
@@ -717,10 +714,11 @@ function Contacts() {
 // when the filters actually change — never mid-swipe.
 const toSlide = (photo) => ({
   id: photo.id,
-  src: photo.src,
-  // Downscaled renditions: phones fetch ~1280px instead of the multi-MB
-  // full-resolution photo, which took seconds per swipe on cellular
-  srcSet: photo.srcSet,
+  // The q100 original, not the downscaled slides/ rendition: the lightbox is
+  // the one place the photo is actually looked at, so it opens at the best
+  // quality available. The blur-up below covers the wait, and no srcSet is
+  // needed — there is nothing smaller to pick between.
+  src: photo.original,
   // width/height also feed the Zoom plugin's max-zoom computation
   width: photo.width,
   height: photo.height,
@@ -728,8 +726,6 @@ const toSlide = (photo) => ({
   // downloaded, so the filmstrip and blur-up hit the browser cache
   thumbnail: photo.thumbnailWebp ?? photo.thumbnail,
   blur: photo.blur,
-  // The q100 copy the HQ toolbar button lays over this slide once loaded
-  original: photo.original,
 });
 
 // Fullscreen ambient backdrop for the lightbox: the current photo's tiny
@@ -780,10 +776,10 @@ function LightboxBackdrop({photo}) {
   );
 }
 
-// Blur-up for the lightbox: while the fullsize photo downloads, show the
-// thumbnail hyper-blurred (stacked over the inline base64 placeholder, which
-// paints instantly), then fade it out once the real image is in
-function BlurUpSlide({slide, offset, rect, onClick, hqSrc}) {
+// Blur-up for the lightbox: while the original-quality photo downloads, show
+// the thumbnail hyper-blurred (stacked over the inline base64 placeholder,
+// which paints instantly), then fade it out once the real image is in
+function BlurUpSlide({slide, offset, rect, onClick}) {
   const [loaded, setLoaded] = useState(false);
   // Unmount the blurred layers once faded out: leaving them at opacity 0
   // keeps a fullscreen filtered layer alive per mounted slide, which drags
@@ -816,17 +812,6 @@ function BlurUpSlide({slide, offset, rect, onClick, hqSrc}) {
         // Never let a still-decoding neighbor image block the swipe's paint
         imageProps={{decoding: "async"}}
       />
-      {hqSrc && (
-        // A plain overlay, not a swapped slide.src: yarl/Zoom track the
-        // ImageSlide's own <img> for gesture and navigation state, and
-        // handing that element a new src mid-flight was found to silently
-        // break arrow-key navigation. Sitting inside the same
-        // yarl__slide_wrapper the Zoom plugin transforms means it pans and
-        // scales together with the image underneath despite being untracked.
-        <div className="slide-hq-overlay" aria-hidden="true">
-          <img src={hqSrc} alt=""/>
-        </div>
-      )}
     </>
   );
 }
@@ -836,28 +821,6 @@ export default function Gallery() {
   const navigate = useNavigate();
   const location = useLocation();
   const [currentPhotoId, setCurrentPhotoId] = useState(null);
-  // The HQ toolbar button is a standing mode, not a per-photo choice: once on,
-  // every photo the visitor swipes to loads its q100 original in turn, until
-  // switched back off. hqEnabled is that mode; hq tracks the load this mode
-  // is currently running, {photoId, status: "loading" | "loaded"}, so a
-  // still-loading request can be told apart from a finished one and matched
-  // back to the photo it was for.
-  const [hqEnabled, setHqEnabled] = useState(false);
-  const [hq, setHq] = useState(null);
-  // Bumped whenever the effect below starts a fresh decision (new photo, or
-  // the mode flipped) so a load still in flight when either happens can't
-  // land its result late and silently swap the image in behind the visitor.
-  const hqRequestId = useRef(0);
-  // Separate from hq.status: a fast (likely cached) load shouldn't flash a
-  // spinner for a couple of frames, so the button only switches to it once
-  // loading has visibly taken a while.
-  const [hqSpinnerVisible, setHqSpinnerVisible] = useState(false);
-  const hqSpinnerTimer = useRef(null);
-  // Fetching the original is deferred until the visitor has settled on a
-  // photo, so swiping through several in a row scrolls on the same optimized
-  // slide HQ-off does, instead of racing a multi-MB request per photo passed.
-  const hqLoadTimer = useRef(null);
-  const hqImage = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [shareToast, setShareToast] = useState(null);
   const shareToastTimer = useRef(null);
@@ -932,37 +895,18 @@ export default function Gallery() {
 
   useEffect(() => () => clearTimeout(shareToastTimer.current), []);
 
-  // Read by the stable-identity renderLightbox below instead of closing over
-  // hq directly — the same trick as locationRef, and for the same reason: a
-  // new render object identity makes yarl re-run its own setup internally
-  // (that's how it lost keyboard navigation the first time this was tried),
-  // so the slide callback must stay the same function and just read current
-  // state off a ref. Gallery re-rendering on setHq is what gets yarl to call
-  // it again — no dependency on hq's identity required.
-  const hqRef = useRef(hq);
-  hqRef.current = hq;
-
   // Stable identity: a new render function each Gallery render (which happens
-  // per swipe for the URL sync, and on every HQ state change) would make yarl
-  // re-render every mounted slide — see hqRef above for how the HQ swap still
-  // reaches this without hq in the dependency array.
+  // per swipe for the URL sync) would make yarl re-render every mounted
+  // slide, so this must not close over anything that changes per render.
   const renderLightbox = useMemo(
     () => ({
-      slide: ({slide, offset, rect}) => {
-        const hq = hqRef.current;
-        // offset === 0 is the on-screen slide; a preloading neighbor never
-        // shows the HQ copy, so swiping past it doesn't drag the toggle along
-        const showHq =
-          offset === 0 && hq?.status === "loaded" && hq.photoId === slide.id;
-        return (
-          <BlurUpSlide
-            slide={slide}
-            offset={offset}
-            rect={rect}
-            hqSrc={showHq ? slide.original : undefined}
-          />
-        );
-      },
+      slide: ({slide, offset, rect}) => (
+        <BlurUpSlide
+          slide={slide}
+          offset={offset}
+          rect={rect}
+        />
+      ),
       // Drops the Zoom plugin's +/- toolbar buttons without dropping the
       // plugin: pinch, double-tap, wheel and the arrow keys still zoom
       buttonZoom: () => null,
@@ -1078,72 +1022,6 @@ export default function Gallery() {
 
   const currentIndex = lightboxPhotos.findIndex((p) => p.id === currentPhotoId);
   const currentPhoto = currentIndex >= 0 ? lightboxPhotos[currentIndex] : null;
-  const hqStatus = hq && currentPhoto && hq.photoId === currentPhoto.id ? hq.status : "idle";
-
-  // Runs whenever the mode is flipped or the visitor lands on a different
-  // photo while it's on — a plain click no longer starts a load itself, this
-  // is the one place that does, so HQ following the visitor from photo to
-  // photo and HQ turned on for the photo already open are the same code path.
-  useEffect(() => {
-    const requestId = ++hqRequestId.current;
-    clearTimeout(hqSpinnerTimer.current);
-    clearTimeout(hqLoadTimer.current);
-    setHqSpinnerVisible(false);
-    // A photo left mid-fetch keeps downloading otherwise, competing with the
-    // request for wherever the visitor actually landed
-    if (hqImage.current) {
-      hqImage.current.onload = null;
-      hqImage.current.onerror = null;
-      hqImage.current.src = "";
-      hqImage.current = null;
-    }
-
-    if (!hqEnabled || !currentPhoto) {
-      setHq(null);
-      return;
-    }
-
-    setHq({photoId: currentPhoto.id, status: "loading"});
-    // The original is only fetched once the photo has stuck for a moment —
-    // a quick swipe through several should look identical to HQ being off
-    hqLoadTimer.current = setTimeout(() => {
-      if (hqRequestId.current !== requestId) return;
-      // A cached or fast original shouldn't flash a spinner for one frame —
-      // only shown once loading has visibly taken a while
-      hqSpinnerTimer.current = setTimeout(() => {
-        if (hqRequestId.current === requestId) setHqSpinnerVisible(true);
-      }, 1000);
-      const img = new Image();
-      hqImage.current = img;
-      img.onload = () => {
-        if (hqRequestId.current !== requestId) return;
-        clearTimeout(hqSpinnerTimer.current);
-        setHqSpinnerVisible(false);
-        setHq({photoId: currentPhoto.id, status: "loaded"});
-      };
-      img.onerror = () => {
-        if (hqRequestId.current !== requestId) return;
-        clearTimeout(hqSpinnerTimer.current);
-        setHqSpinnerVisible(false);
-        setHq(null);
-      };
-      img.src = currentPhoto.original;
-    }, HQ_SETTLE_DELAY);
-
-    // Unmounting (e.g. navigating to /specie or /numeri) doesn't re-run the
-    // effect body above, so the pending timers and any in-flight fetch need
-    // their own cancellation here rather than relying on that guard
-    return () => {
-      clearTimeout(hqLoadTimer.current);
-      clearTimeout(hqSpinnerTimer.current);
-      if (hqImage.current) {
-        hqImage.current.onload = null;
-        hqImage.current.onerror = null;
-        hqImage.current.src = "";
-        hqImage.current = null;
-      }
-    };
-  }, [currentPhoto?.id, hqEnabled]);
 
   return (
     <div>
@@ -1208,13 +1086,11 @@ export default function Gallery() {
       {currentIndex >= 0 && (
         <Lightbox
           slides={lightboxSlides}
-          // 1 per side only gives the next photo a single swipe's worth of
-          // head start to download before it's needed — too little on a
-          // slow connection or when flicking through several photos in a
-          // row, which shows as the blur-up placeholder still lingering.
-          // 2 per side doubles that head start at the cost of 2 more
-          // in-flight fullsize downloads.
-          carousel={{preload: 2}}
+          // 1 per side gives the next photo a single swipe's worth of head
+          // start to download before it's needed. It used to be 2, back when
+          // a slide was a downscaled rendition; each preloaded neighbor is
+          // now a multi-MB original, and the photos two swipes away can wait.
+          carousel={{preload: 1}}
           render={renderLightbox}
           plugins={[Zoom, Thumbnails]}
           open={true}
@@ -1257,25 +1133,6 @@ export default function Gallery() {
                 >
                   <path d="M6.5 17.5 17.5 6.5M9.5 6.5h8v8"/>
                 </svg>
-              </button>,
-              // A standing mode, not a per-photo choice — once on, every photo
-              // the visitor swipes to loads its own q100 original in turn (see
-              // the effect above); no navigation, unlike "details" above
-              <button
-                key="hq"
-                type="button"
-                className={`yarl__button lightbox-hq${hqEnabled ? " active" : ""}`}
-                title={hqEnabled ? t.lightboxHqActiveTitle : t.lightboxHqTitle}
-                aria-label={hqEnabled ? t.lightboxHqActiveAria : t.lightboxHqAria}
-                aria-pressed={hqEnabled}
-                aria-busy={hqStatus === "loading"}
-                onClick={() => setHqEnabled((enabled) => !enabled)}
-              >
-                {hqStatus === "loading" && hqSpinnerVisible ? (
-                  <span className="lightbox-hq-spinner" aria-hidden="true"/>
-                ) : (
-                  <span aria-hidden="true">HQ</span>
-                )}
               </button>,
               <button
                 key="share"

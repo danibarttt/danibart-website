@@ -172,8 +172,9 @@ for (const name of names) {
       sharp(inputPath).resize({ width, withoutEnlargement: true })
         .jpeg({ quality: 85, mozjpeg: true }), `Slide ${width} created`);
   }
-  // q100 rendition for the lightbox HQ button; re-encoded with sharp (rather
-  // than copying the source file) so EXIF/GPS metadata stays stripped
+  // q100 rendition, which is what the lightbox and the /p/ page open; re-encoded
+  // with sharp (rather than copying the source file) so EXIF/GPS metadata stays
+  // stripped
   generate(path.join(originalOutputDir, `${name}.jpg`), () =>
     sharp(inputPath).jpeg({ quality: 100, mozjpeg: true }), "Original created");
   generate(path.join(thumbnailsOutputDir, `${name}.jpg`), () =>

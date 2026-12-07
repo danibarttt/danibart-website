@@ -4,7 +4,7 @@
 // Those pages are a post-build step — src/generate-static-pages.mjs writes
 // them into dist/ after `vite build` — so in dev they used to 404 (or, worse,
 // fall through to the SPA index and render the gallery under a /p/ URL), and
-// the lightbox's HQ and share buttons had to grow dev-only fallbacks.
+// the lightbox's Details and share buttons had to grow dev-only fallbacks.
 //
 // This runs the very same generator with STATIC_PAGES_DEV=1, which points the
 // pages at generated_photos/ instead of the hashed bundle and writes them to

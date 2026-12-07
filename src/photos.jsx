@@ -24,10 +24,13 @@ export default photos.map(photo => {
   const heroAvif = isHero ? heroAvifUrls[`../generated_photos/hero/${photo.filename}.avif`] : undefined;
   const id = photoId(photo);
   const meta = metadata[photo.filename] ?? {};
-  // Downscaled lightbox renditions (generate-photos.js SLIDE_WIDTHS) plus the
-  // full-size photo, as a yarl srcSet so each device downloads the smallest
-  // sufficient file. Entries at the photo's native width (withoutEnlargement
-  // re-encodes) duplicate the full-size one and are dropped.
+  // Downscaled renditions (generate-photos.js SLIDE_WIDTHS) plus the full-size
+  // photo, ascending by width. The lightbox no longer picks from these — it
+  // opens the q100 `original` — but the "Scatto della settimana" banner still
+  // takes the smallest entry (see Featured in Gallery.jsx), so keep them
+  // ascending and keep the full-size as the last resort. Entries at the
+  // photo's own width (withoutEnlargement re-encodes) duplicate the
+  // full-size one and are dropped.
   const srcSet = [1280, 2048]
     .map(width => ({
       src: slideUrls[`../generated_photos/slides/${photo.filename}-${width}.jpg`],

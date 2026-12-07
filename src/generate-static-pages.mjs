@@ -598,13 +598,13 @@ function buildPhotoPages(lang) {
 `
       : "";
 
-    // This page is where the lightbox's HQ button lands, so it shows the photo
-    // at its highest available quality — the q100 original, not the q90
-    // fullsize rendition used everywhere else on the site (gallery, hero,
-    // lightbox slides), which trades a little quality for a much smaller
-    // download on views the visitor didn't ask to see at full size. The
-    // smaller slides stay in the srcSet as the low end — a phone has no use
-    // for a 24MP file — with `sizes` claiming the full viewport width so a
+    // This page is where the lightbox's Details button lands, so it shows the
+    // photo at its highest available quality — the q100 original, not the q90
+    // fullsize rendition used elsewhere on the site (gallery, hero), which
+    // trades a little quality for a much smaller download. The lightbox uses
+    // that same original, so arriving here is the same photo, not a sharper
+    // one. The smaller slides stay in the srcSet as the low end — a phone has
+    // no use for a 24MP file — with `sizes` claiming the full viewport width so a
     // wide screen picks the original. The multi-MB download is the point of
     // the page, and it is progressive JPEG, so it paints in passes over the
     // blurred placeholder (`--blur`, set below) instead of appearing all at

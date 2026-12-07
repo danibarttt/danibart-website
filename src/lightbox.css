@@ -103,10 +103,10 @@
     }
 }
 
-/* Blur-up under the fullsize slide: base64 placeholder (instant) with the
+/* Blur-up under the slide: base64 placeholder (instant) with the
    thumbnail stacked on top, both hyper-blurred, fading out once the real
    image has loaded. Padding mirrors .yarl__slide so the contained blurred
-   layer lines up with where the fullsize image will appear. */
+   layer lines up with where the photo will appear. */
 .slide-blur-up {
     position: absolute;
     inset: 0;
@@ -140,32 +140,7 @@
     object-fit: contain;
 }
 
-/* The HQ toggle's original-quality copy, laid over the regular slide rather
-   than replacing its src (see the comment in Gallery.jsx for why). Unlike
-   .slide-blur-up above, no padding calc to compensate for .yarl__slide's own
-   padding: the Zoom plugin sets an inline transform on .yarl__slide_wrapper,
-   and a transform promotes its element to the containing block for any
-   absolutely positioned descendant — so inset: 0 here resolves against that
-   already-unpadded wrapper, not .yarl__slide. Copying .slide-blur-up's
-   padding verbatim double-subtracted it, insetting the photo a visible ~16px
-   short of the real slide underneath (masked there by the blur and the fade
-   to opacity: 0, but a hard seam on an opaque full-quality photo). pointer-
-   events: none so pinch/double-tap/wheel zoom and the click-to-close handler
-   still reach the real slide underneath it. */
-.slide-hq-overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-}
-
-.slide-hq-overlay img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    border-radius: 8px;
-}
-
-/* Soften the fullsize image swap over the blurred placeholder. The corner
+/* Soften the image swap over the blurred placeholder. The corner
    radius matches the one the gallery thumbnails and the /p/ page frame use,
    so the photo keeps the same silhouette wherever it is shown. */
 .yarl__slide_image {
@@ -191,7 +166,7 @@
     }
 }
 
-/* Frosted round toolbar buttons (HQ, share, close). Desktop keeps the
+/* Frosted round toolbar buttons (details, share, close). Desktop keeps the
    library's default top-right corner: pulling it down to bottom-right there
    meant clearing the filmstrip below, which left the toolbar floating well
    above the photo's bottom edge — closer to vertical center than to any
@@ -260,48 +235,6 @@
     .yarl__toolbar .yarl__button.lightbox-details {
         padding: 0 13px;
         font-size: 12px;
-    }
-}
-
-/* A standing mode, not a per-photo toggle: once on, every photo swiped to
-   loads its own q100 original in turn. A plain label at rest, a spinner
-   while the current one downloads in the background, a gold highlight
-   throughout once the mode is on. */
-.yarl__toolbar .yarl__button.lightbox-hq {
-    font-family: "Inter", sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-}
-
-/* Text stays the button's regular light colour rather than matching the gold
-   ring/tint: gold-on-gold read poorly, especially over a pale backdrop where
-   the translucent fill barely darkens it. The ring and the tint alone are
-   the "active" cue; the label just needs to stay legible against them. */
-.yarl__toolbar .yarl__button.lightbox-hq.active {
-    border-color: rgb(201 168 106 / 0.85);
-    background: rgb(201 168 106 / 0.24);
-    color: var(--yarl__color_button);
-}
-
-.lightbox-hq-spinner {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 2px solid rgb(236 233 226 / 0.3);
-    border-top-color: rgb(236 233 226 / 0.9);
-    animation: lightbox-hq-spin 0.7s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .lightbox-hq-spinner {
-        animation-duration: 1.6s;
-    }
-}
-
-@keyframes lightbox-hq-spin {
-    to {
-        transform: rotate(360deg);
     }
 }
 
