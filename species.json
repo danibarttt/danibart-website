@@ -60,6 +60,11 @@
     "en": "Black-crowned night heron"
   },
   {
+    "latin": "Parus major",
+    "it": "Cinciallegra",
+    "en": "Great Tit"
+  },
+  {
     "latin": "Phalacrocorax carbo",
     "it": "Cormorano",
     "en": "Great cormorant"
@@ -80,6 +85,11 @@
     "en": "European turtle dove"
   },
   {
+    "latin": "Sturnus vulgaris",
+    "it": "Storno comune",
+    "en": "Common Starling"
+  },
+  {
     "latin": "Threskiornis aethiopicus",
     "it": "Ibis sacro",
     "en": "African sacred ibis"
@@ -88,15 +98,5 @@
     "latin": "Turdus merula",
     "it": "Merlo",
     "en": "Common blackbird"
-  },
-  {
-    "latin": "Sturnus vulgaris",
-    "it": "Storno comune",
-    "en": "Common Starling"
-  },
-  {
-    "latin": "Parus major",
-    "it": "Cinciallegra",
-    "en": "Great Tit"
   }
 ]
