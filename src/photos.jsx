@@ -26,8 +26,8 @@ export default photos.map(photo => {
   const meta = metadata[photo.filename] ?? {};
   // Downscaled renditions (generate-photos.js SLIDE_WIDTHS) plus the full-size
   // photo, ascending by width. The lightbox no longer picks from these — it
-  // opens the q100 `original` — but the "Scatto della settimana" banner still
-  // takes the smallest entry (see Featured in Gallery.jsx), so keep them
+  // opens the full-size `src` directly — but the "Scatto della settimana"
+  // banner still takes the smallest entry (see Featured in Gallery.jsx), so keep them
   // ascending and keep the full-size as the last resort. Entries at the
   // photo's own width (withoutEnlargement re-encodes) duplicate the
   // full-size one and are dropped.
@@ -42,6 +42,10 @@ export default photos.map(photo => {
   return {
     src: url,
     srcSet,
+    // Emitted into the bundle but no longer read by the SPA: the /p/ pages pick
+    // the q100 original out of dist/assets by byte size (assetFor in
+    // generate-static-pages.mjs), and this glob is what puts it there. Do not
+    // remove it as "unused" — the static pages would lose their top srcset entry.
     original,
     thumbnail,
     thumbnailWebp,

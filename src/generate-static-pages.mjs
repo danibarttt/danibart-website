@@ -264,6 +264,8 @@ const thumbUrl = (photo, ext) => assetFor(`thumbnails/${photo.filename}${ext}`);
 const slideUrl = (photo, width) => assetFor(`slides/${photo.filename}-${width}.jpg`);
 // Same pixel dimensions as fullsize/, just re-encoded at q100 instead of q90 —
 // the highest quality copy the site has, reserved for this page (see below).
+// The lightbox opens the q90 fullsize; this one is for the visitor who came
+// here to look closer or download.
 const originalUrl = photo => assetFor(`original/${photo.filename}.jpg`);
 
 // The Open Graph / Google Images copy is published under a descriptive name
@@ -600,10 +602,10 @@ function buildPhotoPages(lang) {
 
     // This page is where the lightbox's Details button lands, so it shows the
     // photo at its highest available quality — the q100 original, not the q90
-    // fullsize rendition used elsewhere on the site (gallery, hero), which
-    // trades a little quality for a much smaller download. The lightbox uses
-    // that same original, so arriving here is the same photo, not a sharper
-    // one. The smaller slides stay in the srcSet as the low end — a phone has
+    // fullsize rendition the lightbox opens, which trades a little quality for
+    // a 3-4x smaller download. Arriving here from the lightbox is therefore a
+    // step up in quality, which is why the page is worth the separate copy.
+    // The smaller slides stay in the srcSet as the low end — a phone has
     // no use for a 24MP file — with `sizes` claiming the full viewport width so a
     // wide screen picks the original. The multi-MB download is the point of
     // the page, and it is progressive JPEG, so it paints in passes over the

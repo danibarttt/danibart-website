@@ -714,11 +714,14 @@ function Contacts() {
 // when the filters actually change — never mid-swipe.
 const toSlide = (photo) => ({
   id: photo.id,
-  // The q100 original, not the downscaled slides/ rendition: the lightbox is
-  // the one place the photo is actually looked at, so it opens at the best
-  // quality available. The blur-up below covers the wait, and no srcSet is
-  // needed — there is nothing smaller to pick between.
-  src: photo.original,
+  // The full-resolution q90 `fullsize` rendition, not the q100 `original`: the
+  // lightbox is a screen, not a print — q90 mozjpeg is visually transparent
+  // there (~1.3/255 mean channel difference against q100) while being 3-4x
+  // smaller, so a swipe lands in ~2MB instead of ~7MB. The q100 `original` is
+  // reserved for the /p/ page, which is the copy a visitor can inspect at 1:1
+  // or download. The blur-up below covers the wait, and no srcSet is needed —
+  // there is nothing smaller to pick between.
+  src: photo.src,
   // width/height also feed the Zoom plugin's max-zoom computation
   width: photo.width,
   height: photo.height,

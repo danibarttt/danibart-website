@@ -161,8 +161,9 @@ for (const name of heroNames) {
 for (const name of names) {
   const inputPath = path.join(inputDir, `${name}.jpg`);
   // q90 mozjpeg is visually transparent at screen resolution and 3-8x smaller
-  // than q100; mozjpeg also emits progressive scans, so the lightbox renders
-  // the photo incrementally while it downloads
+  // than q100; mozjpeg also emits progressive scans, so the lightbox — which
+  // opens this rendition (see toSlide in Gallery.jsx) — renders the photo
+  // incrementally while it downloads
   generate(path.join(fullSizeOutputDir, `${name}.jpg`), () =>
     sharp(inputPath).jpeg({ quality: 90, mozjpeg: true }), "Full-size created");
   // withoutEnlargement: photos narrower than the target just get re-encoded
@@ -172,9 +173,9 @@ for (const name of names) {
       sharp(inputPath).resize({ width, withoutEnlargement: true })
         .jpeg({ quality: 85, mozjpeg: true }), `Slide ${width} created`);
   }
-  // q100 rendition, which is what the lightbox and the /p/ page open; re-encoded
-  // with sharp (rather than copying the source file) so EXIF/GPS metadata stays
-  // stripped
+  // q100 rendition, which only the /p/ page opens (the lightbox takes the q90
+  // fullsize above); re-encoded with sharp (rather than copying the source
+  // file) so EXIF/GPS metadata stays stripped
   generate(path.join(originalOutputDir, `${name}.jpg`), () =>
     sharp(inputPath).jpeg({ quality: 100, mozjpeg: true }), "Original created");
   generate(path.join(thumbnailsOutputDir, `${name}.jpg`), () =>
